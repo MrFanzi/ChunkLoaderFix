@@ -3,14 +3,15 @@ version: '${version}'
 main: me.chunkloaderfix.ChunkLoaderFixPlugin
 api-version: '26.3'
 authors: [MrFanzi]
-description: 'Плагин от игрока MrFanzi. Возвращает ванильные чанклоадеры на Paper: эндер-жемчуг, порталы (вагонетки, предметы, мобы) и работу ферм в загруженных чанках.'
+website: https://github.com/MrFanzi/ChunkLoaderFix
+description: 'By MrFanzi. Vanilla chunk loaders on Paper: ender pearls, portals (minecarts, items, mobs) and working farms in loaded chunks. / Фикс чанклоадеров на Paper.'
 commands:
   chunkloaderfix:
-    description: '[MrFanzi] Фикс чанклоадеров (жемчуг, порталы, вагонетки). /chunkloaderfix help — все команды'
+    description: '[MrFanzi] Chunk loader fix (pearls, portals, minecarts) / Фикс чанклоадеров. /chunkloaderfix help'
     aliases: [clf]
     usage: /chunkloaderfix <status|info|reload|pearls|portals|activation|help>
     permission: chunkloaderfix.admin
 permissions:
   chunkloaderfix.admin:
-    description: Доступ к команде /chunkloaderfix (плагин от MrFanzi)
+    description: Access to /chunkloaderfix and update notifications (by MrFanzi)
     default: op

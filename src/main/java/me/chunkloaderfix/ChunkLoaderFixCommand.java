@@ -32,8 +32,17 @@ public final class ChunkLoaderFixCommand implements TabExecutor {
         return Component.text("[ChunkLoaderFix] ", NamedTextColor.GOLD);
     }
 
-    private static Component onOff(boolean on) {
-        return on ? Component.text("ВКЛЮЧЕНО", NamedTextColor.GREEN) : Component.text("ВЫКЛЮЧЕНО", NamedTextColor.RED);
+    private String t(CommandSender s, String en, String ru) {
+        return plugin.lang().t(s, en, ru);
+    }
+
+    private Component onOff(CommandSender s, boolean on) {
+        return on ? Component.text(t(s, "ON", "ВКЛЮЧЕНО"), NamedTextColor.GREEN) : Component.text(t(s, "OFF", "ВЫКЛЮЧЕНО"), NamedTextColor.RED);
+    }
+
+    private Component author(CommandSender s) {
+        return prefix().append(Component.text(t(s, "Plugin by ", "Плагин от игрока "), NamedTextColor.GRAY))
+                .append(Component.text(ChunkLoaderFixPlugin.AUTHOR, NamedTextColor.AQUA));
     }
 
     @Override
@@ -45,70 +54,69 @@ public final class ChunkLoaderFixCommand implements TabExecutor {
             case "info" -> info(sender);
             case "reload" -> {
                 plugin.loadSettings();
-                sender.sendMessage(prefix().append(Component.text("Конфиг перезагружен.", NamedTextColor.GREEN)));
+                sender.sendMessage(prefix().append(Component.text(t(sender, "Config reloaded.", "Конфиг перезагружен."), NamedTextColor.GREEN)));
             }
             case "pearls", "portals", "activation" -> {
                 if (args.length != 2 || !BOOL.contains(args[1].toLowerCase(Locale.ROOT))) {
-                    sender.sendMessage(Component.text("Использование: /" + label + " " + sub + " <true|false>", NamedTextColor.YELLOW));
+                    sender.sendMessage(Component.text(t(sender, "Usage: /", "Использование: /") + label + " " + sub + " <true|false>", NamedTextColor.YELLOW));
                     return true;
                 }
                 boolean on = args[1].equalsIgnoreCase("true");
                 plugin.setOption(OPTION_PATHS.get(sub), on);
-                sender.sendMessage(prefix().append(Component.text(name(sub) + ": ", NamedTextColor.YELLOW)).append(onOff(on)));
+                sender.sendMessage(prefix().append(Component.text(name(sender, sub) + ": ", NamedTextColor.YELLOW)).append(onOff(sender, on)));
             }
             default -> help(sender, label);
         }
         return true;
     }
 
-    private static String name(String sub) {
+    private String name(CommandSender s, String sub) {
         return switch (sub) {
-            case "pearls" -> "Чанклоадеры на эндер-жемчуге";
-            case "portals" -> "Чанклоадеры на порталах (вагонетки, предметы, мобы)";
-            default -> "Работа мобов/ферм в загруженных чанках";
+            case "pearls" -> t(s, "Ender pearl chunk loaders", "Чанклоадеры на эндер-жемчуге");
+            case "portals" -> t(s, "Portal chunk loaders (minecarts, items, mobs)", "Чанклоадеры на порталах (вагонетки, предметы, мобы)");
+            default -> t(s, "Mobs/farms working in loaded chunks", "Работа мобов/ферм в загруженных чанках");
         };
     }
 
     private void status(CommandSender sender) {
-        sender.sendMessage(prefix().append(Component.text("Плагин от игрока ", NamedTextColor.GRAY))
-                .append(Component.text(ChunkLoaderFixPlugin.AUTHOR, NamedTextColor.AQUA)));
-        sender.sendMessage(Component.text(" " + name("pearls") + ": ", NamedTextColor.YELLOW).append(onOff(plugin.isPearlsEnabled())));
-        sender.sendMessage(Component.text(" " + name("portals") + ": ", NamedTextColor.YELLOW).append(onOff(plugin.isPortalsEnabled())));
-        sender.sendMessage(Component.text(" " + name("activation") + ": ", NamedTextColor.YELLOW)
-                .append(plugin.activation().isAvailable() ? onOff(plugin.isActivationEnabled())
-                        : Component.text("НЕДОСТУПНО на этой сборке", NamedTextColor.RED)));
-        var t = plugin.tickets();
-        sender.sendMessage(Component.text(" Жемчужин отслеживается: " + plugin.loaderListener().trackedPearls()
-                + ", чанков держит жемчуг: " + t.count(LoaderTickets.Source.PEARL), NamedTextColor.GRAY));
-        sender.sendMessage(Component.text(" Проходов через портал: " + plugin.portalPasses()
-                + ", чанков держат порталы: " + t.count(LoaderTickets.Source.PORTAL), NamedTextColor.GRAY));
-        sender.sendMessage(Component.text(" Разбужено сущностей: " + plugin.activation().lastEntities()
-                + " в " + plugin.activation().lastChunks() + " чанках", NamedTextColor.GRAY));
+        sender.sendMessage(author(sender));
+        sender.sendMessage(Component.text(" " + name(sender, "pearls") + ": ", NamedTextColor.YELLOW).append(onOff(sender, plugin.isPearlsEnabled())));
+        sender.sendMessage(Component.text(" " + name(sender, "portals") + ": ", NamedTextColor.YELLOW).append(onOff(sender, plugin.isPortalsEnabled())));
+        sender.sendMessage(Component.text(" " + name(sender, "activation") + ": ", NamedTextColor.YELLOW)
+                .append(plugin.activation().isAvailable() ? onOff(sender, plugin.isActivationEnabled())
+                        : Component.text(t(sender, "UNAVAILABLE on this build", "НЕДОСТУПНО на этой сборке"), NamedTextColor.RED)));
+        var tk = plugin.tickets();
+        sender.sendMessage(Component.text(t(sender, " Pearls tracked: ", " Жемчужин отслеживается: ") + plugin.loaderListener().trackedPearls()
+                + t(sender, ", chunks held by pearls: ", ", чанков держит жемчуг: ") + tk.count(LoaderTickets.Source.PEARL), NamedTextColor.GRAY));
+        sender.sendMessage(Component.text(t(sender, " Portal passes: ", " Проходов через портал: ") + plugin.portalPasses()
+                + t(sender, ", chunks held by portals: ", ", чанков держат порталы: ") + tk.count(LoaderTickets.Source.PORTAL), NamedTextColor.GRAY));
+        sender.sendMessage(Component.text(t(sender, " Entities kept awake: ", " Разбужено сущностей: ") + plugin.activation().lastEntities()
+                + t(sender, " in ", " в ") + plugin.activation().lastChunks() + t(sender, " chunks", " чанках"), NamedTextColor.GRAY));
+        sender.sendMessage(plugin.updates().statusLine(sender));
     }
 
     private void info(CommandSender sender) {
         if (!(sender instanceof Player player)) {
-            sender.sendMessage(Component.text("Команда только для игрока.", NamedTextColor.RED));
+            sender.sendMessage(Component.text(t(sender, "Players only.", "Команда только для игрока."), NamedTextColor.RED));
             return;
         }
         Chunk chunk = player.getLocation().getChunk();
-        sender.sendMessage(prefix().append(Component.text("Чанк " + chunk.getX() + ", " + chunk.getZ(), NamedTextColor.WHITE)));
-        sender.sendMessage(Component.text(" Уровень загрузки: " + chunk.getLoadLevel(), NamedTextColor.GRAY));
-        sender.sendMessage(Component.text(" /forceload: " + (chunk.isForceLoaded() ? "да" : "нет"), NamedTextColor.GRAY));
-        String held = plugin.tickets().describe(chunk);
-        sender.sendMessage(Component.text(" Держит чанклоадер: " + (held == null ? "нет" : held), NamedTextColor.GRAY));
+        sender.sendMessage(prefix().append(Component.text(t(sender, "Chunk ", "Чанк ") + chunk.getX() + ", " + chunk.getZ(), NamedTextColor.WHITE)));
+        sender.sendMessage(Component.text(t(sender, " Load level: ", " Уровень загрузки: ") + chunk.getLoadLevel(), NamedTextColor.GRAY));
+        sender.sendMessage(Component.text(" /forceload: " + (chunk.isForceLoaded() ? t(sender, "yes", "да") : t(sender, "no", "нет")), NamedTextColor.GRAY));
+        String held = plugin.tickets().describe(chunk, plugin.lang().ru(sender));
+        sender.sendMessage(Component.text(t(sender, " Held by a chunk loader: ", " Держит чанклоадер: ") + (held == null ? t(sender, "no", "нет") : held), NamedTextColor.GRAY));
     }
 
     private void help(CommandSender sender, String label) {
-        sender.sendMessage(prefix().append(Component.text("Плагин от игрока ", NamedTextColor.GRAY))
-                .append(Component.text(ChunkLoaderFixPlugin.AUTHOR, NamedTextColor.AQUA))
-                .append(Component.text(" — команды:", NamedTextColor.GRAY)));
-        line(sender, "/" + label + " status", "статус и статистика");
-        line(sender, "/" + label + " info", "что держит загруженным чанк, где вы стоите");
-        line(sender, "/" + label + " pearls <true|false>", "чанклоадеры на эндер-жемчуге");
-        line(sender, "/" + label + " portals <true|false>", "чанклоадеры на порталах (вагонетки, предметы, мобы)");
-        line(sender, "/" + label + " activation <true|false>", "мобы и фермы работают в загруженных чанках");
-        line(sender, "/" + label + " reload", "перезагрузить config.yml");
+        CommandSender s = sender;
+        s.sendMessage(author(s).append(Component.text(t(s, " — commands:", " — команды:"), NamedTextColor.GRAY)));
+        line(s, "/" + label + " status", t(s, "status and statistics", "статус и статистика"));
+        line(s, "/" + label + " info", t(s, "what keeps the chunk you stand in loaded", "что держит загруженным чанк, где вы стоите"));
+        line(s, "/" + label + " pearls <true|false>", t(s, "ender pearl chunk loaders", "чанклоадеры на эндер-жемчуге"));
+        line(s, "/" + label + " portals <true|false>", t(s, "portal chunk loaders (minecarts, items, mobs)", "чанклоадеры на порталах (вагонетки, предметы, мобы)"));
+        line(s, "/" + label + " activation <true|false>", t(s, "mobs and farms work in loaded chunks", "мобы и фермы работают в загруженных чанках"));
+        line(s, "/" + label + " reload", t(s, "reload config.yml", "перезагрузить config.yml"));
     }
 
     private static void line(CommandSender sender, String cmd, String desc) {

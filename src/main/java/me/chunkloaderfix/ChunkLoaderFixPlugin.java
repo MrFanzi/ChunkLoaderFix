@@ -3,18 +3,21 @@ package me.chunkloaderfix;
 import org.bukkit.plugin.java.JavaPlugin;
 
 /**
- * ChunkLoaderFix — плагин от игрока MrFanzi.
- * Возвращает ванильные чанклоадеры на Paper: эндер-жемчуг, порталы (вагонетки/предметы/мобы)
- * и полноценную работу сущностей в загруженных ими чанках.
+ * ChunkLoaderFix by MrFanzi.
+ * Brings vanilla chunk loaders back to Paper: ender pearls, portals (minecarts/items/mobs)
+ * and entities that keep ticking in the chunks those loaders hold.
  */
 public final class ChunkLoaderFixPlugin extends JavaPlugin {
 
     public static final String AUTHOR = "MrFanzi";
+    public static final String REPO = "MrFanzi/ChunkLoaderFix";
 
     private LoaderTickets tickets;
     private LoaderListener listener;
     private ActivationKeeper activation;
     private long portalPasses;
+    private Lang lang;
+    private UpdateChecker updates;
 
     private boolean pearls;
     private boolean pearlRequireOwnerOnline;
@@ -27,6 +30,9 @@ public final class ChunkLoaderFixPlugin extends JavaPlugin {
     @Override
     public void onEnable() {
         saveDefaultConfig();
+        getConfig().options().copyDefaults(true);
+        saveConfig();
+        lang = new Lang(this);
         loadSettings();
 
         tickets = new LoaderTickets(this);
@@ -47,6 +53,8 @@ public final class ChunkLoaderFixPlugin extends JavaPlugin {
             pc.setExecutor(command);
             pc.setTabCompleter(command);
         }
+        updates = new UpdateChecker(this, lang, REPO, "chunkloaderfix.admin");
+        updates.start();
         getLogger().info("ChunkLoaderFix by " + AUTHOR + " enabled. pearls=" + pearls + ", portals=" + portals
                 + ", activation=" + activationEnabled + (activation.isAvailable() ? "" : " (unavailable)"));
     }
@@ -68,6 +76,7 @@ public final class ChunkLoaderFixPlugin extends JavaPlugin {
         portalTicketTicks = Math.max(1, c.getInt("portals.ticket-ticks", 300));
         activationEnabled = c.getBoolean("activation.enabled", true);
         activationIncludeForceloaded = c.getBoolean("activation.include-forceloaded", true);
+        lang.reload();
     }
 
     public void setOption(String path, boolean value) {
@@ -87,6 +96,9 @@ public final class ChunkLoaderFixPlugin extends JavaPlugin {
     public LoaderTickets tickets() { return tickets; }
     public LoaderListener loaderListener() { return listener; }
     public ActivationKeeper activation() { return activation; }
+
+    public Lang lang() { return lang; }
+    public UpdateChecker updates() { return updates; }
 
     public void countPortalPass() { portalPasses++; }
     public long portalPasses() { return portalPasses; }

@@ -98,7 +98,7 @@ public final class LoaderTickets {
     }
 
     /** Сколько ещё тиков держится чанк (или -1) и чем. */
-    public String describe(Chunk chunk) {
+    public String describe(Chunk chunk, boolean ru) {
         Map<Long, Hold> map = holds.get(chunk.getWorld().getUID());
         if (map == null) {
             return null;
@@ -108,7 +108,9 @@ public final class LoaderTickets {
             return null;
         }
         long left = h.until - Bukkit.getCurrentTick();
-        return (h.source == Source.PEARL ? "эндер-жемчуг" : "портал") + ", ещё " + Math.max(0, left) + " тиков";
+        long l = Math.max(0, left);
+        return ru ? (h.source == Source.PEARL ? "эндер-жемчуг" : "портал") + ", ещё " + l + " тиков"
+                : (h.source == Source.PEARL ? "ender pearl" : "portal") + ", " + l + " ticks left";
     }
 
     public int count(Source source) {

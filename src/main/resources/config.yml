@@ -1,24 +1,34 @@
-# ChunkLoaderFix — плагин от игрока MrFanzi
+# ChunkLoaderFix by MrFanzi — https://github.com/MrFanzi/ChunkLoaderFix
 
-# Эндер-жемчуг грузит свой чанк (и полу-грузит соседние), пока он летит или висит в стазисе.
-# Работает даже если в Paper стоит misc.legacy-ender-pearl-behavior: true.
+# An ender pearl keeps its chunk loaded (and neighbours lazily loaded) while it flies or sits in stasis.
+# Works even with misc.legacy-ender-pearl-behavior: true in the Paper config.
+# Эндер-жемчуг держит свой чанк загруженным, пока летит или висит в стазисе.
 ender-pearls:
   enabled: true
-  # Как в ванили: жемчуг грузит чанки только пока его владелец онлайн.
+  # Like vanilla: only while the pearl's owner is online / Как в ванили: только пока владелец онлайн
   require-owner-online: true
-  # Сколько тиков держать чанк после последнего обновления (в ванили 40).
+  # Ticks to keep the chunk after the last update (vanilla: 40) / Сколько тиков держать чанк
   ticket-ticks: 40
 
-# Сущность (вагонетка, предмет, моб), прошедшая через портал, грузит чанки 3x3 в точке выхода.
+# An entity (minecart, item, mob) that passes through a portal loads 3x3 chunks at the exit.
+# Сущность, прошедшая через портал, грузит чанки 3x3 в точке выхода.
 portals:
   enabled: true
-  # Сколько тиков держать чанки после прохода через портал (в ванили 300 = 15 секунд).
+  # Ticks to keep the chunks (vanilla: 300 = 15 seconds) / Сколько тиков держать чанки
   ticket-ticks: 300
 
-# Paper/Spigot «усыпляет» мобов вдали от игроков (entity-activation-range),
-# из-за чего фермы в загруженных чанках не работают. Эта опция будит сущности
-# в чанках, которые держат чанклоадеры, — как в ванили.
+# Paper/Spigot puts mobs far from players to sleep (entity-activation-range), so farms in
+# loaded chunks stop. This keeps entities awake in chunks held by chunk loaders, like vanilla.
+# Paper «усыпляет» мобов вдали от игроков; эта опция будит их в чанках, которые держат чанклоадеры.
 activation:
   enabled: true
-  # Будить сущности и в чанках, загруженных командой /forceload.
+  # Also keep entities awake in /forceload chunks / Будить сущности и в чанках из /forceload
   include-forceloaded: true
+
+# Message language: auto (each player's game language, console in English), en, ru
+# Язык сообщений: auto (язык игры каждого игрока), en, ru
+language: auto
+
+# Tell admins in chat when a new version is released on GitHub
+# Сообщать админам в чате о выходе новой версии
+check-for-updates: true

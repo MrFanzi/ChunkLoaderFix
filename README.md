@@ -2,134 +2,141 @@
 
 # 🧲 ChunkLoaderFix
 
-**Ванильные чанклоадеры на Paper: эндер-жемчуг, порталы, вагонетки и работающие фермы**
+**Vanilla chunk loaders on Paper: ender pearls, portals, minecarts and working farms**
 
 [![Paper](https://img.shields.io/badge/Paper-26.3-blue?style=for-the-badge)](https://papermc.io/)
 [![Java](https://img.shields.io/badge/Java-25-orange?style=for-the-badge)](https://adoptium.net/)
 [![License](https://img.shields.io/badge/License-GPL--3.0-green?style=for-the-badge)](LICENSE)
 [![Release](https://img.shields.io/github/v/release/MrFanzi/ChunkLoaderFix?style=for-the-badge)](https://github.com/MrFanzi/ChunkLoaderFix/releases/latest)
 
-Плагин от игрока **MrFanzi** · только сервер · [English below](#english)
+[![Support me on Ko-fi](https://img.shields.io/badge/Support_the_author-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/mrfanzi)
+
+Made by **MrFanzi** · server-side only · [Русский ниже](#русский)
 
 </div>
 
 ---
 
-## ❓ Почему чанклоадеры не работают на Paper
+## ❓ Why chunk loaders break on Paper
 
-Мы собрали одинаковые чанклоадеры на **ванильном сервере 26.3** и на **Paper 26.3** и сравнили. Нашлись две причины:
+We built identical chunk loaders on a **vanilla 26.3** server and on **Paper 26.3** and compared them. There are two causes:
 
-| Причина | Что ломается |
+| Cause | What breaks |
 |---|---|
-| `misc.legacy-ender-pearl-behavior: true` в конфиге Paper | эндер-жемчуг вообще не грузит чанки, стазис-загрузчики не работают |
-| Entity activation range (`spigot.yml`) | чанк загружен, но мобы в нём «спят»: фермы стоят, курицы не несутся |
+| `misc.legacy-ender-pearl-behavior: true` in the Paper config | ender pearls don't load chunks at all, stasis loaders stop working |
+| Entity activation range (`spigot.yml`) | the chunk is loaded, but mobs in it "sleep": farms stop, chickens don't lay eggs |
 
-**ChunkLoaderFix** возвращает ванильное поведение, при этом не нужно отключать оптимизации Paper для всего сервера.
+**ChunkLoaderFix** brings back vanilla behaviour without turning off Paper's optimizations server-wide.
 
-## ✨ Возможности
+## ✨ Features
 
-### 🟣 Эндер-жемчуг
-- Летящий или висящий в стазисе жемчуг держит свой чанк полностью загруженным, а соседние частично, как в ваниле.
-- Работает при **любом** значении `legacy-ender-pearl-behavior`.
-- Жемчуг грузит чанки, только пока **владелец онлайн**, как в ваниле. Это можно отключить в конфиге.
+### 🟣 Ender pearls
+- A flying or stasis pearl keeps its chunk fully loaded and neighbouring chunks lazily loaded, like vanilla.
+- Works with **any** `legacy-ender-pearl-behavior` value.
+- Only while the pearl's **owner is online**, like vanilla (configurable).
 
-### 🌀 Порталы: вагонетки, предметы, мобы
-- Сущность, прошедшая через портал, держит загруженными чанки **3×3** в точке выхода **15 секунд**, как ванильный портальный тикет.
-- Работают портальные загрузчики на вагонетках, предметах и мобах.
+### 🌀 Portals: minecarts, items, mobs
+- An entity that passes through a portal keeps a **3×3** area loaded at the exit for **15 seconds**, like the vanilla portal ticket.
+- Portal loaders built with minecarts, items and mobs work.
 
-### 🐔 Фермы в загруженных чанках
-- Мобы и предметы в чанках, которые держат загрузчики, работают как в ваниле.
-- По желанию то же работает для чанков из `/forceload`.
-- Activation range **не** отключается на всём сервере: будятся только сущности в чанках, которые держат загрузчики.
+### 🐔 Farms in loaded chunks
+- Mobs and items in chunks held by chunk loaders tick like in vanilla.
+- Optionally also in `/forceload` chunks.
+- Activation range is **not** turned off server-wide: only entities in loader-held chunks are kept awake.
 
-## 🧪 Проверено на Paper 26.3
+### 🔔 Extras
+- Admins get a chat message when a new version (with bug fixes) is released.
+- 🌐 Messages in English and Russian (auto-detected from each player's game language).
 
-| Тест (без игроков рядом) | Без плагина | С ChunkLoaderFix |
+## 🧪 Tested on Paper 26.3
+
+| Test (no players nearby) | Without the plugin | With ChunkLoaderFix |
 |---|:---:|:---:|
-| Стазис жемчуга при `legacy-ender-pearl-behavior: true` | ❌ чанк выгружается | ✅ чанк держится |
-| Портальный загрузчик на вагонетке | ✅ | ✅ |
-| Курица несётся в загруженном чанке | ❌ спит | ✅ как в ваниле |
-| Владелец жемчуга вышел | — | ✅ загрузка прекращается, как в ваниле |
+| Pearl stasis with `legacy-ender-pearl-behavior: true` | ❌ chunk unloads | ✅ chunk stays loaded |
+| Minecart portal loader | ✅ | ✅ |
+| Chicken laying eggs in a loaded chunk | ❌ asleep | ✅ like vanilla |
+| Pearl owner logs out | — | ✅ loading stops, like vanilla |
 
 ---
 
-## 📜 Команды
+## 📜 Commands
 
-Основная команда `/chunkloaderfix`, короткая `/clf`.
+Main command `/chunkloaderfix`, alias `/clf`.
 
-| Команда | Описание |
+| Command | Description |
 |---|---|
-| `/clf status` | статус и статистика |
-| `/clf info` | что держит загруженным чанк, где вы стоите |
-| `/clf pearls true\|false` | чанклоадеры на эндер-жемчуге |
-| `/clf portals true\|false` | чанклоадеры на порталах |
-| `/clf activation true\|false` | работа мобов и ферм в загруженных чанках |
-| `/clf reload` | перечитать `config.yml` |
-| `/clf help` | список команд |
+| `/clf status` | status, statistics and update info |
+| `/clf info` | what keeps the chunk you stand in loaded |
+| `/clf pearls true\|false` | ender pearl chunk loaders |
+| `/clf portals true\|false` | portal chunk loaders |
+| `/clf activation true\|false` | mobs and farms working in loaded chunks |
+| `/clf reload` | reload `config.yml` |
+| `/clf help` | list of commands |
 
-## 🔑 Права
+## 🔑 Permissions
 
-| Право | По умолчанию | Описание |
+| Permission | Default | Description |
 |---|---|---|
-| `chunkloaderfix.admin` | OP | доступ к команде `/chunkloaderfix` |
+| `chunkloaderfix.admin` | OP | access to `/chunkloaderfix` and update notifications |
 
-## ⚙️ Конфиг
+## ⚙️ Config
 
 `plugins/ChunkLoaderFix/config.yml`
 ```yaml
 ender-pearls:
   enabled: true
-  require-owner-online: true   # как в ванили: только пока владелец онлайн
-  ticket-ticks: 40             # сколько тиков держать чанк (ваниль: 40)
+  require-owner-online: true   # like vanilla: only while the owner is online
+  ticket-ticks: 40             # how long to keep the chunk (vanilla: 40)
 
 portals:
   enabled: true
-  ticket-ticks: 300            # 300 тиков = 15 секунд, как в ванили
+  ticket-ticks: 300            # 300 ticks = 15 seconds, like vanilla
 
 activation:
   enabled: true
-  include-forceloaded: true    # будить сущности и в чанках из /forceload
+  include-forceloaded: true    # also keep entities awake in /forceload chunks
+
+language: auto                 # auto | en | ru
+check-for-updates: true        # tell admins in chat about new versions
 ```
 
-## ⚠️ Полезно знать
-- Плагин грузит чанки как ваниль, но не сильнее. Если пустой сервер ставится на паузу (`pause-when-empty-seconds`), загрузчики тоже стоят, как в ванильной игре.
-- Функция «фермы в загруженных чанках» использует внутренности Paper. Если в будущей сборке Paper они изменятся, функция отключится с предупреждением в консоли, а жемчуг и порталы продолжат работать.
+## ⚠️ Good to know
+- Chunks are loaded like vanilla, not more. If an empty server is paused (`pause-when-empty-seconds`), loaders pause too, just like in vanilla.
+- The "farms in loaded chunks" feature uses Paper internals. If a future Paper build changes them, that feature turns itself off with a console warning, while pearls and portals keep working.
 
 ---
 
-## 📦 Установка
-1. Скачайте jar из [последнего релиза](https://github.com/MrFanzi/ChunkLoaderFix/releases/latest).
-2. Положите его в папку `plugins` сервера Paper 26.3.
-3. Перезапустите сервер.
+## 📦 Installation
+1. Download the jar from the [latest release](https://github.com/MrFanzi/ChunkLoaderFix/releases/latest).
+2. Put it into your Paper 26.3 server's `plugins` folder.
+3. Restart the server.
 
-## 🛠️ Сборка из исходников
-Нужна **JDK 25**.
+## 🛠️ Building
+Requires **JDK 25**.
 ```bash
 git clone https://github.com/MrFanzi/ChunkLoaderFix.git
 cd ChunkLoaderFix
 ./gradlew build
 ```
-Готовый jar появится в `build/libs/`.
 
 ---
 
-<a name="english"></a>
-## 🇬🇧 English
+<a name="русский"></a>
+## 🇷🇺 Русский
 
-**ChunkLoaderFix** is a Paper 26.3 plugin by **MrFanzi** that brings vanilla chunk loaders back to Paper.
+**ChunkLoaderFix** — плагин для Paper 26.3 от игрока **MrFanzi**, который возвращает ванильные чанклоадеры.
 
-- **Ender pearls.** Flying and stasis pearls keep their chunk loaded like in vanilla, even with `legacy-ender-pearl-behavior: true`. Only while the owner is online (configurable).
-- **Portals.** Any entity (minecart, item, mob) that passes through a portal keeps a 3×3 area loaded at the exit for 15 seconds, like the vanilla portal ticket.
-- **Farms in loaded chunks.** Paper's entity activation range puts mobs far from players to sleep, so farms in loaded chunks stop. Entities in loader-held chunks (and optionally `/forceload` chunks) now tick like in vanilla. Activation range is not turned off server-wide.
+- 🟣 **Эндер-жемчуг** в полёте или стазисе держит свой чанк загруженным, даже при `legacy-ender-pearl-behavior: true`. Как в ваниле, только пока владелец онлайн.
+- 🌀 **Порталы**: вагонетка, предмет или моб, прошедшие через портал, держат загруженными чанки 3×3 на 15 секунд.
+- 🐔 **Фермы**: мобы в чанках, которые держат загрузчики (и в `/forceload`), не засыпают из-за activation range Paper.
+- 🔔 Админам приходит сообщение в чат о новой версии. 🌐 Сообщения на русском и английском.
 
-**Commands:** `/clf status|info|pearls|portals|activation|reload|help`.
-**Permission:** `chunkloaderfix.admin` (OP by default).
-**Requirements:** Paper 26.3, Java 25, server-side only.
+**Команды:** `/clf status|info|pearls|portals|activation|reload|help`. **Право:** `chunkloaderfix.admin` (по умолчанию у операторов).
 
 ---
 
 <div align="center">
 
-Made with ❤️ by **MrFanzi** · [GPL-3.0](LICENSE)
+Made with ❤️ by **MrFanzi** · [Support me on Ko-fi](https://ko-fi.com/mrfanzi) · [GPL-3.0](LICENSE)
 
 </div>
