@@ -1,0 +1,10 @@
+.gradle/
+build/
+*.jar
+!gradle/wrapper/gradle-wrapper.jar
+.idea/
+*.iml
+out/
+.vscode/
+MODRINTH.md
+cliff_A_mockup*.png
